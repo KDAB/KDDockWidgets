@@ -3232,7 +3232,6 @@ void TestQtWidgets::tst_tabBarUsesAppStyle()
 
     QTabBar *tabBar = tabBarOf(dock1);
     QVERIFY(tabBar);
-    QEXPECT_FAIL("", "Tab bar uses the platform's default style", Continue);
     QCOMPARE(tabBar->style()->pixelMetric(QStyle::PM_TabBarTabHSpace, nullptr, tabBar), MarkerStyle::TabHSpace);
 
     // The tab animation must still be disabled, it causes a crash in QTabBar
@@ -3259,7 +3258,6 @@ void TestQtWidgets::tst_tabBarUsesAppStyleSheet()
     QTabBar *tabBar = tabBarOf(dock1);
     QVERIFY(tabBar);
     QVERIFY(tabBar->style()->inherits("QStyleSheetStyle"));
-    QEXPECT_FAIL("", "Tab bar uses the platform's default style", Continue);
     QCOMPARE(tabBar->style()->pixelMetric(QStyle::PM_TabBarTabHSpace, nullptr, tabBar), MarkerStyle::TabHSpace);
     QCOMPARE(tabBar->style()->styleHint(QStyle::SH_Widget_Animation_Duration, nullptr, tabBar), 0);
 }
@@ -3288,7 +3286,6 @@ void TestQtWidgets::tst_tabBarUsesLateAppStyleSheet()
     const QSize sizeWithoutStyleSheet = tabSize(tabBar->style());
     qApp->setStyleSheet(QStringLiteral("QTabBar::tab { padding: 20px; }"));
     QVERIFY(tabSize(qApp->style()) != sizeWithoutStyleSheet);
-    QEXPECT_FAIL("", "Tab bar uses the platform's default style", Continue);
     QCOMPARE(tabSize(tabBar->style()), tabSize(qApp->style()));
 }
 
