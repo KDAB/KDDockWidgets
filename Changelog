@@ -24,6 +24,8 @@
     a dock widget, group or main window appearing more than once is rejected
   - Fix configuring with CMake >= 4.5 when using our CMakePresets.json, which errored on
     directory-scoped add_definitions() and include_directories()
+  - qtwidgets: Tab bars now use QApplication::style() instead of the platform's default style.
+    For example, they were rendered with windowsvista on Windows 10 even when the app used Fusion
 
 * v2.5.1
   - For packagers:
