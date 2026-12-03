@@ -70,6 +70,10 @@
 #include <QMouseEvent>
 #include <QWindow>
 #include <QtTest/QTest>
+#include <QProxyStyle>
+#include <QScopeGuard>
+#include <QStyleFactory>
+#include <QStyleOptionTab>
 
 using namespace KDDockWidgets;
 using namespace KDDockWidgets::Core;
@@ -229,6 +233,9 @@ private Q_SLOTS:
     void tst_indicatorsNotShowing();
     void tst_neighbourSqueezeStrategy();
     void tst_tabBarIcons();
+    void tst_tabBarUsesAppStyle();
+    void tst_tabBarUsesAppStyleSheet();
+    void tst_tabBarUsesLateAppStyleSheet();
     void tst_debugWidgetViewer();
     void tst_addDockWidgetToContainingWindowNested();
     void tst_restoreInvalidPercentages();
@@ -3181,6 +3188,108 @@ void TestQtWidgets::tst_addDockWidgetToContainingWindowNested()
         QCOMPARE(d2->dockWidget()->mainWindow(), nestedMainWindow.get());
         QCOMPARE(d3->dockWidget()->mainWindow(), nestedMainWindow.get());
     }
+}
+
+namespace {
+/// An application style that KDDW can only pick up via QApplication::style()
+class MarkerStyle : public QProxyStyle
+{
+public:
+    static constexpr int TabHSpace = 77;
+
+    MarkerStyle()
+        : QProxyStyle(QStyleFactory::create(QStringLiteral("Fusion")))
+    {
+    }
+
+    int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr,
+                    const QWidget *widget = nullptr) const override
+    {
+        if (metric == PM_TabBarTabHSpace)
+            return TabHSpace;
+        return QProxyStyle::pixelMetric(metric, option, widget);
+    }
+};
+}
+
+static QTabBar *tabBarOf(Core::DockWidget *dw)
+{
+    return qobject_cast<QTabBar *>(QtCommon::View_qt::asQWidget(dw->dptr()->group()->tabBar()->view()));
+}
+
+void TestQtWidgets::tst_tabBarUsesAppStyle()
+{
+    // Tests that the tab bar is styled with QApplication::style() and not with the platform's
+    // default style
+    const QString originalStyle = qApp->style()->objectName();
+    qApp->setStyle(new MarkerStyle());
+    auto restoreStyle = qScopeGuard([&originalStyle] { qApp->setStyle(originalStyle); });
+    EnsureTopLevelsDeleted e; // after restoreStyle, so the docks are deleted before restoring
+
+    auto dock1 = createDockWidget("dock1", new QWidget());
+    auto dock2 = createDockWidget("dock2", new QWidget());
+    dock1->addDockWidgetAsTab(dock2);
+
+    QTabBar *tabBar = tabBarOf(dock1);
+    QVERIFY(tabBar);
+    QEXPECT_FAIL("", "Tab bar uses the platform's default style", Continue);
+    QCOMPARE(tabBar->style()->pixelMetric(QStyle::PM_TabBarTabHSpace, nullptr, tabBar), MarkerStyle::TabHSpace);
+
+    // The tab animation must still be disabled, it causes a crash in QTabBar
+    QCOMPARE(tabBar->style()->styleHint(QStyle::SH_Widget_Animation_Duration, nullptr, tabBar), 0);
+}
+
+void TestQtWidgets::tst_tabBarUsesAppStyleSheet()
+{
+    // Like tst_tabBarUsesAppStyle, but with an application-wide stylesheet, in which case
+    // QApplication::style() is a QStyleSheetStyle
+    const QString originalStyle = qApp->style()->objectName();
+    qApp->setStyle(new MarkerStyle());
+    qApp->setStyleSheet(QStringLiteral("QTabBar::tab { color: red; }"));
+    auto restoreStyle = qScopeGuard([&originalStyle] {
+        qApp->setStyleSheet({});
+        qApp->setStyle(originalStyle);
+    });
+    EnsureTopLevelsDeleted e;
+
+    auto dock1 = createDockWidget("dock1", new QWidget());
+    auto dock2 = createDockWidget("dock2", new QWidget());
+    dock1->addDockWidgetAsTab(dock2);
+
+    QTabBar *tabBar = tabBarOf(dock1);
+    QVERIFY(tabBar);
+    QVERIFY(tabBar->style()->inherits("QStyleSheetStyle"));
+    QEXPECT_FAIL("", "Tab bar uses the platform's default style", Continue);
+    QCOMPARE(tabBar->style()->pixelMetric(QStyle::PM_TabBarTabHSpace, nullptr, tabBar), MarkerStyle::TabHSpace);
+    QCOMPARE(tabBar->style()->styleHint(QStyle::SH_Widget_Animation_Duration, nullptr, tabBar), 0);
+}
+
+void TestQtWidgets::tst_tabBarUsesLateAppStyleSheet()
+{
+    // Tests that an application stylesheet set after the tab bar was created applies to it
+    auto restoreStyleSheet = qScopeGuard([] { qApp->setStyleSheet({}); });
+    EnsureTopLevelsDeleted e;
+
+    auto dock1 = createDockWidget("dock1", new QWidget());
+    auto dock2 = createDockWidget("dock2", new QWidget());
+    dock1->addDockWidgetAsTab(dock2);
+
+    QTabBar *tabBar = tabBarOf(dock1);
+    QVERIFY(tabBar);
+
+    const auto tabSize = [tabBar](QStyle *style) {
+        QStyleOptionTab opt;
+        opt.initFrom(tabBar);
+        opt.shape = tabBar->shape();
+        opt.text = tabBar->tabText(0);
+        return style->sizeFromContents(QStyle::CT_TabBarTab, &opt, QSize(50, 20), tabBar);
+    };
+
+    const QSize sizeWithoutStyleSheet = tabSize(tabBar->style());
+    qApp->setStyleSheet(QStringLiteral("QTabBar::tab { padding: 20px; }"));
+    QVERIFY(tabSize(qApp->style()) != sizeWithoutStyleSheet);
+    QEXPECT_FAIL("", "Tab bar uses the platform's default style", Continue);
+    QCOMPARE(tabSize(tabBar->style()), tabSize(qApp->style()));
 }
 
 void TestQtWidgets::tst_tabBarIcons()
