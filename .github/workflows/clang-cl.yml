@@ -45,7 +45,7 @@ jobs:
 
       - name: Make sure MSVC is found when Ninja generator is in use
         if: ${{ runner.os == 'Windows' }}
-        uses: KDABLabs/msvc-dev-cmd-action@v2
+        uses: KDABLabs/msvc-dev-cmd-action@v3
 
       # Cache vcpkg's built packages, so we don't rebuild them on every run.
       # Rebuilding downloads the ports' patches from github.com/<repo>/commit/<sha>.patch,

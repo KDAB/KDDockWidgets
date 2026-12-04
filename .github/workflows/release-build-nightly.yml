@@ -48,7 +48,7 @@ jobs:
 
       - name: Make sure MSVC is found when Ninja generator is in use
         if: ${{ runner.os == 'Windows' }}
-        uses: KDABLabs/msvc-dev-cmd-action@v2
+        uses: KDABLabs/msvc-dev-cmd-action@v3
 
       - name: Configure project
         run: cmake -S . -B ./build-${{ matrix.preset.name }} --preset ${{ matrix.preset.name }} -DCMAKE_INSTALL_PREFIX=install
@@ -88,7 +88,7 @@ jobs:
 
       - name: Make sure MSVC is found when Ninja generator is in use
         if: ${{ runner.os == 'Windows' }}
-        uses: KDABLabs/msvc-dev-cmd-action@v2
+        uses: KDABLabs/msvc-dev-cmd-action@v3
 
       - name: Configure
         run: cmake --preset=${{ matrix.preset }} -DCMAKE_INSTALL_PREFIX=${{ github.workspace }}/installed/ -DKDDockWidgets_NO_SPDLOG=ON -DKDDockWidgets_EXAMPLES=OFF -DCMAKE_BUILD_TYPE=Debug
