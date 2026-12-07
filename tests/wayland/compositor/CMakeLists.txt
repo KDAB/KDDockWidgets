@@ -49,3 +49,9 @@ endif()
 target_link_libraries(kddw_test_compositor PRIVATE Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Test Qt6::WaylandCompositor)
 
 set_compiler_flags(kddw_test_compositor)
+
+# The qtwaylandscanner generated headers, and the classes implementing them (ToplevelDrag),
+# have inline virtual methods only
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_compile_options(kddw_test_compositor PRIVATE -Wno-weak-vtables)
+endif()
