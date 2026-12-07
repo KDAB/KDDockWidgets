@@ -32,7 +32,6 @@ class DockWidget;
 namespace QtQuick {
 
 class TabBar;
-class Stack;
 
 class DOCKS_EXPORT Group : public QtQuick::View, public Core::GroupViewInterface
 {
@@ -99,7 +98,6 @@ public Q_SLOTS:
 
 private:
     void init() final;
-    Stack *stackView() const;
     TabBar *tabBarView() const;
 
     class Private;

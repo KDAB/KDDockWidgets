@@ -114,11 +114,6 @@ static Core::Controller *controllerForItem(QQuickItem *item)
 }
 }
 
-ViewWrapper::ViewWrapper(QObject *item)
-    : ViewWrapper(qobject_cast<QQuickItem *>(item))
-{
-}
-
 ViewWrapper::ViewWrapper(QQuickItem *item)
     : QtCommon::ViewWrapper(controllerForItem(item), item)
     , m_item(item)

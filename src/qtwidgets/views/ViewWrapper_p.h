@@ -69,7 +69,6 @@ public:
     static std::shared_ptr<View> create(QWidget *widget);
 
 private:
-    explicit ViewWrapper(QObject *widget);
     explicit ViewWrapper(QWidget *widget);
     QPointer<QWidget> m_widget;
 };

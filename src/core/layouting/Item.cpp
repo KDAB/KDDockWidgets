@@ -128,13 +128,7 @@ struct LengthOnSide
     {
         return std::max(0, length - minLength);
     }
-
-    int missing() const
-    {
-        return std::max(0, minLength - length);
-    }
 };
-
 
 static NeighbourSqueezeStrategy defaultNeighbourSqueezeStrategy()
 {
@@ -1137,7 +1131,6 @@ struct ItemBoxContainer::Private
     void deleteSeparators();
     LayoutingSeparator *separatorAt(int p) const;
     Vector<double> childPercentages() const;
-    bool isDummy() const;
     void deleteSeparators_recursive();
     void updateSeparators_recursive();
     Size minSize(const Item::List &items) const;
@@ -1874,29 +1867,6 @@ void ItemBoxContainer::clear()
     }
     m_children.clear();
     d->deleteSeparators();
-}
-
-Item *ItemBoxContainer::itemAt(Point p) const
-{
-    for (Item *item : std::as_const(m_children)) {
-        if (item->isVisible() && item->geometry().contains(p))
-            return item;
-    }
-
-    return nullptr;
-}
-
-Item *ItemBoxContainer::itemAt_recursive(Point p) const
-{
-    if (Item *item = itemAt(p)) {
-        if (auto c = item->asBoxContainer()) {
-            return c->itemAt_recursive(c->mapFromParent(p));
-        } else {
-            return item;
-        }
-    }
-
-    return nullptr;
 }
 
 void ItemBoxContainer::setHost(LayoutingHost *host)
@@ -3788,11 +3758,6 @@ bool ItemBoxContainer::isValidJson(const nlohmann::json &json, Vector<QString> &
 {
     ValidatedItem root;
     return validateItemJson(json, /*isRoot=*/true, 0, guestIds, root);
-}
-
-bool ItemBoxContainer::Private::isDummy() const
-{
-    return q->host() == nullptr;
 }
 
 #ifdef DOCKS_DEVELOPER_MODE
