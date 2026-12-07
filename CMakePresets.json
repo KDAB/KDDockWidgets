@@ -29,7 +29,7 @@
       ]
     },
     {
-      "name": "dev-clang",
+      "name": "clang-base",
       "hidden": true,
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
@@ -262,13 +262,23 @@
       ]
     },
     {
+      "name": "dev-clang",
+      "displayName": "dev-clang",
+      "description": "Same as dev, but built with clang",
+      "binaryDir": "${sourceDir}/build-dev-clang",
+      "inherits": [
+        "dev",
+        "clang-base"
+      ]
+    },
+    {
       "name": "dev-cov",
       "displayName": "dev-cov",
       "description": "A Qt6 clang build with code coverage, see tests/coverage.sh",
       "binaryDir": "${sourceDir}/build-dev-cov",
       "inherits": [
         "dev",
-        "dev-clang"
+        "clang-base"
       ],
       "cacheVariables": {
         "KDDockWidgets_CODE_COVERAGE": "ON",
