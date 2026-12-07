@@ -45,8 +45,8 @@ public:
     /// @brief Only applied when the main window is created. Changing it later has no effect.
     void setAffinities(const QVector<QString> &);
 
-    Q_INVOKABLE void addDockWidget(QQuickItem *dockWidget, QPoint localPos, QSize initialSize = {},
-                                   KDDockWidgets::InitialVisibilityOption = {});
+    Q_INVOKABLE void addDockWidget(QQuickItem *dockWidget, QPoint localPos, QSize initialSize = { },
+                                   KDDockWidgets::InitialVisibilityOption = { });
 
     Q_INVOKABLE bool closeDockWidgets(bool force = false);
 

@@ -235,7 +235,7 @@ bool Tests::Wayland::compositorHasGlobal(const char *interfaceName)
             if (std::strcmp(interface, d->interfaceName) == 0)
                 d->found = true;
         },
-        [](void *, wl_registry *, uint32_t) {},
+        [](void *, wl_registry *, uint32_t) { },
     };
     wl_registry_add_listener(registry, &listener, &data);
     wl_display_roundtrip_queue(display, queue);

@@ -224,11 +224,11 @@ void TestQtQuick::tst_hoverShowsDropIndicators()
     m->window()->window()->setFramePosition(QPoint(500, 800));
 
     auto dock0 = createDockWidget(
-        "dock0", Platform::instance()->tests_createView({ true, {}, QSize(400, 400) }));
+        "dock0", Platform::instance()->tests_createView({ true, { }, QSize(400, 400) }));
 
     auto floatingDockWidget =
         createDockWidget("floatingDockWidget",
-                         Platform::instance()->tests_createView({ true, {}, QSize(400, 400) }));
+                         Platform::instance()->tests_createView({ true, { }, QSize(400, 400) }));
 
     m->addDockWidget(dock0, Location_OnLeft);
 
@@ -285,10 +285,10 @@ void TestQtQuick::tst_hoverShowsDropIndicatorsWithOverlay()
     m->window()->window()->setFramePosition(QPoint(500, 800));
 
     auto dock0 = createDockWidget(
-        "dock0", Platform::instance()->tests_createView({ true, {}, QSize(400, 400) }));
+        "dock0", Platform::instance()->tests_createView({ true, { }, QSize(400, 400) }));
     auto floatingDockWidget =
         createDockWidget("floatingDockWidget",
-                         Platform::instance()->tests_createView({ true, {}, QSize(400, 400) }));
+                         Platform::instance()->tests_createView({ true, { }, QSize(400, 400) }));
     m->addDockWidget(dock0, Location_OnLeft);
 
     const QPoint mainWindowCenterPos = m->mapToGlobal(m->geometry().center());
@@ -304,7 +304,7 @@ void TestQtQuick::tst_titlebarNumDockWidgetsChanged()
     QQmlApplicationEngine engine(":/main2.qml");
 
     auto dock0 = createDockWidget(
-        "dock0", Platform::instance()->tests_createView({ true, {}, QSize(400, 400) }));
+        "dock0", Platform::instance()->tests_createView({ true, { }, QSize(400, 400) }));
     const auto mainWindows = DockRegistry::self()->mainwindows();
     MainWindow *m = mainWindows.first();
     m->window()->window()->setFramePosition(QPoint(500, 800));
@@ -318,7 +318,7 @@ void TestQtQuick::tst_titlebarNumDockWidgetsChanged()
             [&numSignalEmittions] { numSignalEmittions++; });
 
     auto dock1 = createDockWidget(
-        "dock1", Platform::instance()->tests_createView({ true, {}, QSize(400, 400) }));
+        "dock1", Platform::instance()->tests_createView({ true, { }, QSize(400, 400) }));
 
     dock0->addDockWidgetAsTab(dock1);
 
@@ -625,9 +625,9 @@ void TestQtQuick::tst_mdiFixedSize()
     auto m = createMainWindow(Size(800, 500), MainWindowOption_MDI);
     const int fixedWidth = 201;
     auto dock0 = createDockWidget(
-        "dock0", Platform::instance()->tests_createView({ true, {}, Size(fixedWidth, 400) }));
+        "dock0", Platform::instance()->tests_createView({ true, { }, Size(fixedWidth, 400) }));
     dock0->view()->setFixedWidth(fixedWidth);
-    m->layout()->asMDILayout()->addDockWidget(dock0, Point(0, 0), {});
+    m->layout()->asMDILayout()->addDockWidget(dock0, Point(0, 0), { });
     m->view()->resize(1000, 1000);
 
     QCOMPARE(dock0->view()->minimumWidth(), fixedWidth);
@@ -725,7 +725,7 @@ void TestQtQuick::tst_deleteDockWidget()
     QQmlApplicationEngine engine(":/main465.qml"); // or any other main.qml
 
     auto dock0 = createDockWidget(
-        "dock0", Platform::instance()->tests_createView({}));
+        "dock0", Platform::instance()->tests_createView({ }));
 
     dock0->show();
     delete dock0->view();
@@ -740,7 +740,7 @@ void TestQtQuick::tst_floatingWindowNativeClose()
     QQmlApplicationEngine engine(":/main465.qml"); // or any other main.qml
 
     QPointer<Core::DockWidget> dock0 = createDockWidget(
-        "dock0", Platform::instance()->tests_createView({ true, {}, QSize(400, 400) }),
+        "dock0", Platform::instance()->tests_createView({ true, { }, QSize(400, 400) }),
         DockWidgetOption_DeleteOnClose);
     QVERIFY(dock0->isFloating());
 
@@ -768,7 +768,7 @@ void TestQtQuick::tst_mainWindowNativeClose()
     MainWindow *m = mainWindows.first();
 
     QPointer<Core::DockWidget> dock0 = createDockWidget(
-        "dock0", Platform::instance()->tests_createView({ true, {}, QSize(400, 400) }),
+        "dock0", Platform::instance()->tests_createView({ true, { }, QSize(400, 400) }),
         DockWidgetOption_DeleteOnClose);
     m->addDockWidget(dock0, Location_OnLeft);
     QVERIFY(!dock0->isFloating());
@@ -844,7 +844,7 @@ void TestQtQuick::tst_quickWindowCreationCallback()
     QtQuick::FloatingWindow::setQuickWindowCreationCallback(onWindowCreated);
 
     auto dock0 = createDockWidget(
-        "dock0", Platform::instance()->tests_createView({ true, {}, QSize(400, 400) }));
+        "dock0", Platform::instance()->tests_createView({ true, { }, QSize(400, 400) }));
     dock0->setFloating(true);
 
     QCOMPARE(callCount, 1);
@@ -1132,7 +1132,7 @@ void TestQtQuick::tst_persistentCentralItemFileName()
 
     // Clearing it removes and deletes the item
     oldItem = QtQuick::asQQuickItem(mainWindow->persistentCentralView().get());
-    area->setPersistentCentralItemFileName({});
+    area->setPersistentCentralItemFileName({ });
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     QVERIFY(!mainWindow->persistentCentralView());
     QVERIFY(!oldItem);
@@ -1377,7 +1377,7 @@ void TestQtQuick::tst_persistentCentralItemBothSet()
     QCOMPARE(currentItem(), item.data());
 
     // Clearing the file while a component is set: the component's item stays
-    area->setPersistentCentralItemFileName({});
+    area->setPersistentCentralItemFileName({ });
     QCOMPARE(currentItem(), item.data());
 
     // Setting a file while a component is set: the component's item stays
@@ -1418,7 +1418,7 @@ void TestQtQuick::tst_persistentCentralItemBothSet()
     item = currentItem();
 
     // Clearing the file and then the component leaves no central item
-    area->setPersistentCentralItemFileName({});
+    area->setPersistentCentralItemFileName({ });
     QCOMPARE(currentItem(), item.data());
     area->setPersistentCentralItemComponent(nullptr);
     QCOMPARE(centralItemName(mainWindow), QString("none"));
