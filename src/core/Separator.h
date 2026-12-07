@@ -60,7 +60,6 @@ private:
 
     KDDW_DELETE_COPY_CTOR(Separator)
     void setLazyPosition(int);
-    bool usesLazyResize() const;
 
     struct Private;
     Private *const d;

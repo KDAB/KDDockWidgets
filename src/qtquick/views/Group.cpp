@@ -25,7 +25,6 @@
 #include "qtquick/views/ViewWrapper_p.h"
 
 #include "kddockwidgets/core/Group.h"
-#include "kddockwidgets/core/Stack.h"
 #include "kddockwidgets/core/TitleBar.h"
 #include "kddockwidgets/core/DockWidget.h"
 #include "core/DockWidget_p.h"
@@ -34,7 +33,6 @@
 #include "core/Logging_p.h"
 #include "core/MDILayout.h"
 
-#include "Stack.h"
 #include "Config.h"
 #include "core/WidgetResizeHandler_p.h"
 #include "core/TabBar_p.h"
@@ -217,14 +215,6 @@ QQuickItem *Group::visualItem() const
 int Group::nonContentsHeight() const
 {
     return m_visualItem->property("nonContentsHeight").toInt();
-}
-
-Stack *Group::stackView() const
-{
-    if (auto stack = m_group->stack())
-        return qobject_cast<Stack *>(asQQuickItem(stack->view()));
-
-    return nullptr;
 }
 
 TabBar *Group::tabBarView() const

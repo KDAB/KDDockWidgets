@@ -162,11 +162,6 @@ void Separator::setLazyPosition(int pos)
     d->lazyResizeRubberBand->setGeometry(geo);
 }
 
-bool Separator::usesLazyResize() const
-{
-    return d->usesLazyResize;
-}
-
 void Separator::onMousePress()
 {
     d->onMousePress();

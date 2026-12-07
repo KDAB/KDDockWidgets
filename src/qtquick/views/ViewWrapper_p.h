@@ -71,7 +71,6 @@ public:
     static std::shared_ptr<Core::View> create(QQuickItem *widget);
 
 private:
-    explicit ViewWrapper(QObject *widget);
     explicit ViewWrapper(QQuickItem *widget);
     QPointer<QQuickItem> m_item;
 };

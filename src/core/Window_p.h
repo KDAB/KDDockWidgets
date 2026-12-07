@@ -176,9 +176,6 @@ public:
     }
 
 private:
-    bool containsView(Controller *) const;
-    bool containsView(View *) const;
-
     Window(const Window &) = delete;
     Window &operator=(const Window &) = delete;
 };

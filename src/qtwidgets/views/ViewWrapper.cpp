@@ -123,11 +123,6 @@ std::shared_ptr<Core::View> ViewWrapper::create(QWidget *widget)
     return sharedptr;
 }
 
-ViewWrapper::ViewWrapper(QObject *widget)
-    : ViewWrapper(qobject_cast<QWidget *>(widget))
-{
-}
-
 ViewWrapper::ViewWrapper(QWidget *widget)
     : QtCommon::ViewWrapper(controllerForWidget(widget), widget)
     , m_widget(widget)

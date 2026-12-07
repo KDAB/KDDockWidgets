@@ -543,8 +543,6 @@ private:
                                   NeighbourSqueezeStrategy, bool reversed = false) const;
     Rect suggestedDropRectFallback(const Item *item, const Item *relativeTo,
                                    KDDockWidgets::Location) const;
-    Item *itemAt(Point p) const;
-    Item *itemAt_recursive(Point p) const;
     void setHost(KDDockWidgets::Core::LayoutingHost *) override;
     void setIsVisible(bool) override;
     bool isVisible(bool excludeBeingInserted = false) const override;
