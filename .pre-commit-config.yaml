@@ -23,11 +23,16 @@ repos:
       - id: check-symlinks
       - id: destroyed-symlinks
       - id: check-executables-have-shebangs
-  - repo: https://github.com/pre-commit/mirrors-clang-format
-    rev: v23.1.5
+  # Local so that autoupdate doesn't bump it: clang-format >= 22 formats "= {}" as "= { }", which
+  # makes shiboken generate code that doesn't compile
+  - repo: local
     hooks:
       - id: clang-format
-        exclude: (.json)
+        name: clang-format
+        entry: clang-format -i
+        language: python
+        additional_dependencies: [clang-format==21.1.8]
+        types_or: [c++, c, c#, cuda, java, javascript, objective-c, proto, textproto, metal]
   - repo: https://github.com/PyCQA/pylint
     rev: v4.2.0b1
     hooks:
