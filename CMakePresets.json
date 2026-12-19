@@ -308,6 +308,22 @@
       ]
     },
     {
+      "name": "dev-msan",
+      "displayName": "dev-msan",
+      "description": "MemorySanitizer, with QT6_DIR set to an MSan Qt providing msan.cmake",
+      "binaryDir": "${sourceDir}/build-dev-msan",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-21",
+        "CMAKE_CXX_COMPILER": "clang++-21",
+        "KDDockWidgets_QT6": "ON",
+        "CMAKE_PREFIX_PATH": "$env{QT6_DIR}",
+        "CMAKE_TOOLCHAIN_FILE": "$env{QT6_DIR}/msan.cmake"
+      },
+      "inherits": [
+        "dev-base"
+      ]
+    },
+    {
       "name": "dev-clangcl5",
       "displayName": "dev-clangcl5",
       "binaryDir": "${sourceDir}/build-dev-clangcl5",
