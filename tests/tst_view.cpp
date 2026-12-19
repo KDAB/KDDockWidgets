@@ -13,6 +13,7 @@
 #include "core/Window_p.h"
 #include "core/View_p.h"
 #include "core/ViewGuard.h"
+#include "core/views/DockWidgetViewInterface.h"
 #include "tests/utils.h"
 
 #include <QTest>
@@ -42,6 +43,7 @@ private Q_SLOTS:
     void tst_viewFocusPolicy();
     void tst_hasFocus();
     void tst_parentDeletesChildViews();
+    void tst_deleteDockWidgetView();
 };
 
 void TestView::tst_viewSetParent()
@@ -271,6 +273,29 @@ void TestView::tst_parentDeletesChildViews()
     delete rootView;
     QVERIFY(!guard1);
     QVERIFY(!guard2);
+}
+
+void TestView::tst_deleteDockWidgetView()
+{
+    // Tests that deleting a dock widget's view directly deletes its controller while the view is still whole
+
+    Tests::EnsureTopLevelsDeleted e;
+    auto dock = Tests::createDockWidget("dock1", Platform::instance()->tests_createView({ true }));
+    View *view = dock->view();
+    ViewGuard guard(view);
+
+    bool viewWasWhole = false;
+    dock->d->aboutToDelete.connect([&viewWasWhole, view] {
+        viewWasWhole = dynamic_cast<Core::DockWidgetViewInterface *>(view) != nullptr;
+    });
+
+    delete view;
+    QEXPECT_FAIL("", "The controller is deleted by ~Core::View, after the derived views", Continue);
+    QVERIFY(viewWasWhole);
+    QVERIFY(!guard);
+    QVERIFY(!DockRegistry::self()->containsDockWidget("dock1"));
+
+    QTest::qWait(1); // The deferred deletes must run, or LSan reports leaks
 }
 
 #define KDDW_TEST_NAME TestView
