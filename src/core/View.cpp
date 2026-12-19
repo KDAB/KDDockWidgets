@@ -57,18 +57,26 @@ View::View(Controller *controller, ViewType type)
 
 View::~View()
 {
-    m_inDtor = true;
-    safeEmitSignal(d->beingDestroyed);
+    d->beginDestruction();
+    delete d;
+}
 
-    if (!d->freed() && !View::is(ViewType::ViewWrapper) && !View::is(ViewType::DropAreaIndicatorOverlay)) {
+void View::Private::beginDestruction()
+{
+    if (m_destructionBegun)
+        return;
+
+    m_destructionBegun = true;
+    q->m_inDtor = true;
+    safeEmitSignal(beingDestroyed);
+
+    if (!freed() && !q->View::is(ViewType::ViewWrapper) && !q->View::is(ViewType::DropAreaIndicatorOverlay)) {
         // Views should be deleted via View::free()!
         // However some of our deletes are coming from widgets parent destroying their children
         // But we want the controllers to drive things instead. For now detect the view destruction
         // and destroy its controller, which was the old behaviour.
-        delete m_controller;
+        delete q->m_controller;
     }
-
-    delete d;
 }
 
 QString View::Private::id() const

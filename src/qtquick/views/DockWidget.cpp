@@ -14,6 +14,7 @@
 #include "kddockwidgets/core/TitleBar.h"
 #include "kddockwidgets/core/DockWidget.h"
 #include "core/DockWidget_p.h"
+#include "core/View_p.h"
 #include "kddockwidgets/core/Group.h"
 #include "qtquick/Platform.h"
 #include "qtquick/views/TitleBar.h"
@@ -87,6 +88,7 @@ DockWidget::DockWidget(const QString &uniqueName, DockWidgetOptions options,
 
 DockWidget::~DockWidget()
 {
+    Core::View::d->beginDestruction();
     delete d;
 }
 

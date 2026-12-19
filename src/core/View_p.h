@@ -34,7 +34,7 @@ public:
     {
     }
 
-    /// @brief signal emitted once ~View starts
+    /// @brief signal emitted once the view starts being destroyed
     KDBindings::Signal<> beingDestroyed;
 
     /// @brief signal emitted when something tried to close this view
@@ -89,6 +89,9 @@ public:
     /// @brief Returns whether free() has already been called
     bool freed() const;
 
+    /// @brief Start of ~View(). Call it first from derived dtors whose controller's dtor calls back into the view
+    void beginDestruction();
+
     void closeRootView();
     Rect windowGeometry() const;
     Size parentSize() const;
@@ -98,6 +101,8 @@ public:
 
     View *const q;
     bool m_freed = false;
+    // Not m_inDtor: QtQuick::FloatingWindow and ViewWrapper set that before ~View()
+    bool m_destructionBegun = false;
     bool m_aboutToBeDestroyed = false;
     const QString m_id;
     const ViewType m_type;

@@ -11,6 +11,7 @@
 
 #include "DockWidget.h"
 #include "core/DockWidget_p.h"
+#include "core/View_p.h"
 #include "ViewWrapper_p.h"
 
 #include <QCloseEvent>
@@ -99,6 +100,7 @@ DockWidget::DockWidget(const QString &uniqueName, DockWidgetOptions options,
 
 DockWidget::~DockWidget()
 {
+    Core::View::d->beginDestruction();
     delete d;
 }
 
