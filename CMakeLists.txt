@@ -325,14 +325,18 @@ if(KDDockWidgets_WAYLAND_TOPLEVEL_DRAG
         find_package(Qt6 ${QT_MIN_VERSION} NO_MODULE QUIET OPTIONAL_COMPONENTS WaylandClientPrivate)
     endif()
 
-    # Before Qt 6.10 the target exists even if the private headers are packaged separately and
-    # missing
-    set(_qwaylanddisplay_p_h
-        "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_HEADERS}/QtWaylandClient/${Qt6WaylandClient_VERSION}/QtWaylandClient/private/qwaylanddisplay_p.h"
-    )
-    if(TARGET Qt6::WaylandClientPrivate AND EXISTS "${_qwaylanddisplay_p_h}")
-        set(KDDW_HAS_WAYLAND_TOPLEVEL_DRAG ON)
-    else()
+    if(TARGET Qt6::WaylandClientPrivate)
+        # Before Qt 6.10 the target exists even if the private headers are packaged separately and
+        # missing
+        set(_qwaylanddisplay_p_h
+            "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_HEADERS}/QtWaylandClient/${Qt6WaylandClient_VERSION}/QtWaylandClient/private/qwaylanddisplay_p.h"
+        )
+        if(EXISTS "${_qwaylanddisplay_p_h}")
+            set(KDDW_HAS_WAYLAND_TOPLEVEL_DRAG ON)
+        endif()
+    endif()
+
+    if(NOT KDDW_HAS_WAYLAND_TOPLEVEL_DRAG)
         message(
             STATUS "Qt's private Wayland client headers not found, Config::Flag_WaylandToplevelDrag won't be supported"
         )

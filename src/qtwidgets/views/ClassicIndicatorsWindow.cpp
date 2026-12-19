@@ -24,8 +24,12 @@
 
 #ifdef QT_X11EXTRAS_LIB
 #include <QtX11Extras/QX11Info>
+#define KDDW_HAS_X11INFO
 #elif QT_VERSION >= QT_VERSION_CHECK(6, 0, 0) && defined(Q_OS_LINUX)
+#if QT_CONFIG(xcb)
 #include <QtGui/private/qtx11extras_p.h>
+#define KDDW_HAS_X11INFO
+#endif
 #endif
 
 enum {
@@ -45,7 +49,7 @@ static bool windowManagerHasTranslucency()
         || (Config::self().internalFlags() & Config::InternalFlag_DisableTranslucency))
         return false;
 
-#if defined(QT_X11EXTRAS_LIB) || (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0) && defined(Q_OS_LINUX))
+#ifdef KDDW_HAS_X11INFO
     if (isXCB())
         return QX11Info::isCompositingManagerRunning();
 #endif
