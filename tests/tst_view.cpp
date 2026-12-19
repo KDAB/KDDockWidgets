@@ -290,7 +290,6 @@ void TestView::tst_deleteDockWidgetView()
     });
 
     delete view;
-    QEXPECT_FAIL("", "The controller is deleted by ~Core::View, after the derived views", Continue);
     QVERIFY(viewWasWhole);
     QVERIFY(!guard);
     QVERIFY(!DockRegistry::self()->containsDockWidget("dock1"));
