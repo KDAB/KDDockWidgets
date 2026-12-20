@@ -30,7 +30,7 @@ jobs:
           - preset: dev-msan
             qt-tag: "v6.12.1"
             qt-flavor: msan
-            packages: clang-21 lld-21 llvm-21 libclang-rt-21-dev fonts-dejavu-core
+            packages: clang-21 lld-21 llvm-21 libclang-rt-21-dev fontconfig-config fonts-dejavu-core
 
     steps:
       - name: Checkout sources
@@ -62,5 +62,3 @@ jobs:
         env:
           QT_QUICK_BACKEND: software
           LSAN_OPTIONS: suppressions=${{ github.workspace }}/tests/lsan.supp
-          # The MSan Qt has no fontconfig
-          QT_QPA_FONTDIR: /usr/share/fonts/truetype/dejavu
