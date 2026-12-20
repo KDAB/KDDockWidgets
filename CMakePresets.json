@@ -310,7 +310,7 @@
     {
       "name": "dev-msan",
       "displayName": "dev-msan",
-      "description": "MemorySanitizer, with QT6_DIR set to an MSan Qt providing msan.cmake",
+      "description": "An MSAN build",
       "binaryDir": "${sourceDir}/build-dev-msan",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang-21",
