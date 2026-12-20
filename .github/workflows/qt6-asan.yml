@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
 
-name: Qt6 ASAN_UBSAN (Linux)
+name: Qt6 ASAN_UBSAN/MSAN (Linux)
 
 on:
   push:
@@ -16,40 +16,51 @@ on:
 jobs:
   build:
     if: "!contains(github.event.pull_request.title, '[only-') || contains(github.event.pull_request.title, '[only-qt6-asan]')"
-    runs-on: ${{ matrix.os }}
+    name: build (${{ matrix.preset }})
+    runs-on: ubuntu-26.04
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
-        os:
-          - ubuntu-26.04
-        qt-flavor:
-          - asan_ubsan
+        include:
+          - preset: dev-asan
+            qt-tag: "v6.12.0-beta4"
+            qt-flavor: asan_ubsan
+            packages: libspdlog-dev libwayland-dev wayland-protocols
+          # No libspdlog-dev: the MSan Qt provides spdlog and fmt built against its libc++
+          - preset: dev-msan
+            qt-tag: "v6.12.1"
+            qt-flavor: msan
+            packages: clang-21 lld-21 llvm-21 libclang-rt-21-dev fonts-dejavu-core
 
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
 
+      # Before the sanitized Qt action, which picks the llvm-symbolizer
       - name: Install dependencies
         run: |
-          sudo apt install mold libspdlog-dev ninja-build libwayland-dev wayland-protocols -y
+          sudo apt-get update
+          sudo apt install mold ninja-build ${{ matrix.packages }} -y
 
       - name: Setup Sanitized Qt
         uses: KDABLabs/sanitized-qt-action@v1
         with:
-          qt-tag: "v6.12.0-beta4"
-          qt-flavor: "${{ matrix.qt-flavor }}"
+          qt-tag: ${{ matrix.qt-tag }}
+          qt-flavor: ${{ matrix.qt-flavor }}
 
       # kddw asan build already has ubsan, while Qt has dedicated
       # -Wno-error=non-target-directive: The sanitized Qt's Qt6Config.cmake includes ECMEnableSanitizers.cmake,
       # which calls link_libraries(). CMake >= 4.5 warns about it and our presets turn dev warnings into errors.
       - name: Configure project
-        run: cmake -S . -B ./build-dev-asan --preset dev-asan -Wno-error=non-target-directive
+        run: cmake -S . -B ./build-${{ matrix.preset }} --preset ${{ matrix.preset }} -Wno-error=non-target-directive
 
       - name: Build Project
-        run: cmake --build ./build-dev-asan ${{ matrix.preset.build_preset_arg }}
+        run: cmake --build ./build-${{ matrix.preset }}
 
       - name: Run tests
-        run: ctest --test-dir ./build-dev-asan --verbose -j 8
+        run: ctest --test-dir ./build-${{ matrix.preset }} --verbose -j 8
         env:
           QT_QUICK_BACKEND: software
           LSAN_OPTIONS: suppressions=${{ github.workspace }}/tests/lsan.supp
+          # The MSan Qt has no fontconfig
+          QT_QPA_FONTDIR: /usr/share/fonts/truetype/dejavu
