@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 Klarälvdalens Datakonsult AB, a KDAB Group company <info@kdab.com>
+#
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+
+name: bump ecm
+
+on:
+  workflow_dispatch:
+    inputs:
+      ecm_tag:
+        description: "ECM tag to update cmake/ECM to, e.g. v6.33.0. Empty: latest release"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  ecm:
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout KDDW
+        uses: actions/checkout@v7
+
+      - name: Checkout ci-release-tools
+        uses: actions/checkout@v7
+        with:
+          repository: KDABLabs/ci-release-tools
+          path: ci-release-tools
+          ref: main
+
+      - name: Configure Git committer
+        run: |
+          git config --global user.name "KDAB GitHub Actions"
+          git config --global user.email "gh@kdab"
+
+      - name: Print current and available versions
+        run: |
+          python3 ./ci-release-tools/src/update_dependencies.py --print-dependency-versions --proj-name KDDockWidgets --repo-path .
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Update cmake/ECM and open a pull request
+        run: |
+          python3 ./ci-release-tools/src/update_dependencies.py --update-dependency ECM --proj-name KDDockWidgets --repo-path . --owner ${{ github.repository_owner }} ${ECM_TAG:+--sha1 "$ECM_TAG"}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ECM_TAG: ${{ inputs.ecm_tag }}
