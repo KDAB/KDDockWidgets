@@ -54,7 +54,7 @@
 # unless KDDockWidgets_DEVELOPER_MODE=True. Clang builds use LLVM source-based
 # coverage, see tests/coverage.sh. Default=false
 
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.16)
 
 # Allow using a non-KDAB install location.
 set(KDAB_INSTALL

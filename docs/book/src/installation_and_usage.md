@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- CMake >= 3.15
+- CMake >= 3.16
 - Qt 5.15.x or Qt6 >= 6.2
 - Ninja (Other generators might work but are untested)
 - C++17 capable compiler. Minimum VS2019 on Windows.

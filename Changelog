@@ -29,6 +29,7 @@
     For example, they were rendered with windowsvista on Windows 10 even when the app used Fusion
   - Fix use-after-destruction when a dock widget's view is deleted directly, for example by its parent
   - The qmake .pri file (mkspecs/modules/qt_KDDockWidgets.pri) is no longer generated nor installed
+  - CMake >= 3.16 is now required
 
 * v2.5.1
   - For packagers:
