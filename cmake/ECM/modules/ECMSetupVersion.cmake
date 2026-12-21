@@ -36,8 +36,12 @@ version of ECM is < 5.83)::
 
   <prefix>_VERSION_STRING - <version> (use <prefix>_VERSION instead)
 
-If CMake policy CMP0048 is not ``NEW``, the following CMake variables will also
-be set::
+Since ECM 6.30 additionally the forms ``<major>.<minor>`` and ``<major>``
+are supported, the variables for the respective missing components are set to
+empty strings.
+
+With CMake versions older than 4.0.0 and if CMake policy CMP0048 is not ``NEW``,
+the following CMake variables will also be set::
 
   PROJECT_VERSION_MAJOR   - <major>
   PROJECT_VERSION_MINOR   - <minor>
@@ -72,8 +76,8 @@ relative path, it is interpreted as relative to ``CMAKE_CURRENT_BINARY_DIR``. Th
 optional ``COMPATIBILITY`` option is forwarded to
 ``write_basic_package_version_file()``, and defaults to ``AnyNewerVersion``.
 
-If CMake policy CMP0048 is ``NEW``, an alternative form of the command is
-available::
+With CMake versions >= 4.0.0 or if CMake policy CMP0048 is ``NEW``, an alternative
+form of the command is available::
 
   ecm_setup_version(PROJECT
                     [VARIABLE_PREFIX <prefix>]
@@ -90,6 +94,13 @@ Since pre-1.0.0.
 
 ``COMPATIBILITY`` option available since 1.6.0.
 #]=======================================================================]
+
+# cache set policy at time of module inclusion
+if(CMAKE_MAJOR_VERSION VERSION_LESS 4)
+    cmake_policy(GET CMP0048 _ecm_setup_version_project_version_policy)
+endif()
+
+cmake_policy(VERSION 3.16)
 
 include(CMakePackageConfigHelpers)
 
@@ -110,14 +121,20 @@ function(ecm_setup_version _version)
 
     set(project_manages_version FALSE)
     set(use_project_version FALSE)
-    cmake_policy(GET CMP0048 project_version_policy)
-    if(project_version_policy STREQUAL "NEW")
+    if(CMAKE_MAJOR_VERSION VERSION_GREATER_EQUAL 4)
         set(project_manages_version TRUE)
         if(_version STREQUAL "PROJECT")
             set(use_project_version TRUE)
         endif()
-    elseif(_version STREQUAL "PROJECT")
-        message(FATAL_ERROR "ecm_setup_version given PROJECT argument, but CMP0048 is not NEW")
+    else()
+        if(_ecm_setup_version_project_version_policy STREQUAL "NEW")
+            set(project_manages_version TRUE)
+            if(_version STREQUAL "PROJECT")
+                set(use_project_version TRUE)
+            endif()
+        elseif(_version STREQUAL "PROJECT")
+            message(FATAL_ERROR "ecm_setup_version given PROJECT argument, but CMP0048 is not NEW")
+        endif()
     endif()
 
     set(should_set_prefixed_vars TRUE)
@@ -137,9 +154,22 @@ function(ecm_setup_version _version)
         string(REGEX REPLACE "0*([0-9]+)" "\\1" _minor "${PROJECT_VERSION_MINOR}")
         string(REGEX REPLACE "0*([0-9]+)" "\\1" _patch "${PROJECT_VERSION_PATCH}")
     else()
-        string(REGEX REPLACE "^0*([0-9]+)\\.[0-9]+\\.[0-9]+.*" "\\1" _major "${_version}")
-        string(REGEX REPLACE "^[0-9]+\\.0*([0-9]+)\\.[0-9]+.*" "\\1" _minor "${_version}")
-        string(REGEX REPLACE "^[0-9]+\\.[0-9]+\\.0*([0-9]+).*" "\\1" _patch "${_version}")
+        # not applying final "$", to be able to ignore .<tweak>, possibly also other appendices in usage
+        string(REGEX MATCH "^0*([0-9]+)(\\.0*([0-9]+)(\\.0*([0-9]+))?)?" _match "${_version}")
+        if(_match STREQUAL "")
+            message(FATAL_ERROR "ecm_setup_version given version argument not matching <major>[.<minor>[.<patch>][.<tweak>]]: ${_version}")
+        endif()
+        set(_major ${CMAKE_MATCH_1})
+        if (CMAKE_MATCH_COUNT GREATER_EQUAL 3)
+            set(_minor ${CMAKE_MATCH_3})
+        else()
+            set(_minor "")
+        endif()
+        if (CMAKE_MATCH_COUNT GREATER_EQUAL 5)
+            set(_patch ${CMAKE_MATCH_5})
+        else()
+            set(_patch "")
+        endif()
     endif()
 
     if(NOT DEFINED ESV_SOVERSION) # use DEFINED, so "0" as valid SO version is not evaluated to FALSE
@@ -179,6 +209,22 @@ function(ecm_setup_version _version)
         set(HEADER_VERSION_MAJOR "${_major}")
         set(HEADER_VERSION_MINOR "${_minor}")
         set(HEADER_VERSION_PATCH "${_patch}")
+        # handle patch or even minor level not being set
+        if (_minor STREQUAL "")
+            set(_minor_number 0)
+        else()
+            set(_minor_number "${_minor}")
+        endif()
+        if (_patch STREQUAL "")
+            set(_patch_number 0)
+        else()
+            set(_patch_number "${_patch}")
+        endif()
+        math(
+            EXPR HEADER_VERSION_HEXNUMBER "${_major}*65536 + ${_minor_number}*256 + ${_patch_number}"
+            OUTPUT_FORMAT HEXADECIMAL
+        )
+
         configure_file("${_ECM_SETUP_VERSION_HEADER_TEMPLATE}" "${ESV_VERSION_HEADER}")
     endif()
 
