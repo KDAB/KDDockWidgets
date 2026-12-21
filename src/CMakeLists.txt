@@ -234,10 +234,6 @@ if(KDDW_FRONTEND_NONE)
     set(DOCKSLIBS_SRCS ${DOCKSLIBS_SRCS} qtcompat/Object.cpp)
 endif()
 
-# Generate C/C++ CamelCase forwarding headers (only public includes)
-include(ECMGenerateHeaders)
-ecm_generate_headers(camelcase_HEADERS ORIGINAL CAMELCASE HEADER_NAMES Config LayoutSaver)
-
 add_library(kddockwidgets ${KDDockWidgets_LIBRARY_MODE} ${DOCKSLIBS_SRCS} ${KDDW_PUBLIC_HEADERS})
 
 add_library(KDAB::kddockwidgets ALIAS kddockwidgets)
@@ -609,8 +605,6 @@ if(KDDW_FRONTEND_QT)
         )
     endif()
 
-    # install(FILES ${camelcase_HEADERS} DESTINATION
-    # ${DOCKS_INCLUDES_INSTALL_PATH}/kddockwidgets)
     install(FILES ${KDDW_PUBLIC_HEADERS} DESTINATION ${DOCKS_INCLUDES_INSTALL_PATH}/kddockwidgets)
     install(FILES ${KDDW_CORE_HEADERS} DESTINATION ${DOCKS_INCLUDES_INSTALL_PATH}/kddockwidgets/core)
     install(FILES ${KDDW_VIEWINTERFACE_HEADERS} DESTINATION ${DOCKS_INCLUDES_INSTALL_PATH}/kddockwidgets/core/views)
