@@ -395,24 +395,6 @@ option(KDockWidgets_PRETTY_QTWIDGETS_HEADERS
        "Install DockWidget.h and MainWindow.h as synonyms to the *.h counterparts." ${KDDW_FRONTEND_QTWIDGETS}
 )
 
-set(KDDockWidgets_DEPS "")
-if(KDDW_FRONTEND_QTWIDGETS)
-    set(KDDockWidgets_DEPS "widgets")
-endif()
-
-if(KDDW_FRONTEND_QTQUICK)
-    set(KDDockWidgets_DEPS "${KDDockWidgets_DEPS} quick quickcontrols2")
-endif()
-
-if(NOT WIN32
-   AND NOT APPLE
-   AND NOT EMSCRIPTEN
-   AND NOT KDDockWidgets_QT6
-   AND KDDockWidgets_X11EXTRAS
-)
-    set(KDDockWidgets_DEPS "${KDDockWidgets_DEPS} x11extras")
-endif()
-
 if(NOT KDDockWidgets_NO_SPDLOG)
     if(KDDockWidgets_DEVELOPER_MODE AND LINUX)
         # Make sure we have at least one CI configuration running tests with spdlog enabled.
@@ -593,27 +575,6 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
 
     install(FILES LICENSE.txt README.md DESTINATION ${INSTALL_DOC_DIR})
     install(DIRECTORY LICENSES DESTINATION ${INSTALL_DOC_DIR})
-
-    # Generate .pri file for qmake users
-    if(NOT CMAKE_CONFIGURATION_TYPES AND KDDW_FRONTEND_QT)
-        if(QT_VERSION_MAJOR EQUAL 5 OR (QT_VERSION_MAJOR EQUAL 6 AND Qt6Core_VERSION VERSION_GREATER "6.2"))
-            include(ECMGeneratePriFile)
-            set(PROJECT_VERSION_STRING ${KDDockWidgets_VERSION})
-            ecm_generate_pri_file(
-                BASE_NAME
-                KDDockWidgets
-                LIB_NAME
-                kddockwidgets${${PROJECT_NAME}_LIBRARY_QTID}
-                DEPS
-                ${KDDockWidgets_DEPS}
-                FILENAME_VAR
-                pri_filename
-                INCLUDE_INSTALL_DIR
-                ${CMAKE_INSTALL_INCLUDEDIR}
-            )
-            install(FILES ${pri_filename} DESTINATION ${ECM_MKSPECS_INSTALL_DIR})
-        endif()
-    endif()
 else()
     # Always disable tests, examples, docs when used as a submodule
     set(KDDockWidgets_IS_ROOT_PROJECT FALSE)
