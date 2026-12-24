@@ -1010,10 +1010,18 @@ std::shared_ptr<View> DragController::qtTopLevelUnderCursor() const
                     }
                 }
 #endif // QtWidgets A window belonging to another app is below the cursor
-                KDDW_TRACE("Window from another app is under cursor {}", ( void * )hwnd);
-                return nullptr;
+
+                // We don't want to return here because of issue 817.
+                // Mostly likely a Windows 11 changed something in the GetWindow() function
+                // and when trying to dock a floating window, it tries to dock it to the
+                // highlight window being created instead of the actual window underneath.
+                // So we need to continue looping through all of the windows so that
+                // qtTopLevelForHWND() function returns a valid window when docking.
             }
         }
+
+        KDDW_TRACE("Window from another app is under cursor {}", ( void * )hwnd);
+        return nullptr;
 #endif // KDDW_FRONTEND_QT_WINDOWS
     } else if (linksToXLib() && isXCB()) {
         bool ok = false;
